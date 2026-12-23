@@ -23,6 +23,10 @@ Parameters:
     Description: The SAM CLI's managed bucket (stack aws-sam-cli-managed-default).
     Type: String
     Default: aws-sam-cli-managed-default-samclisourcebucket-uymyesk49dby
+  HostedZoneId:
+    Description: zootle.me's Route 53 zone, which the app stack's template looks up.
+    Type: String
+    Default: Z01443618KWP70AX4YW1
 
 Resources:
   DeployRole:
@@ -145,6 +149,15 @@ Resources:
               - Sid: LogsRead
                 Effect: Allow
                 Action: logs:DescribeLogGroups
+                Resource: "*"
+              # CloudFormation checks the template's AWS::Route53::HostedZone::Id parameter on every deploy.
+              - Sid: HostedZoneRead
+                Effect: Allow
+                Action: route53:GetHostedZone
+                Resource: !Sub arn:aws:route53:::hostedzone/${HostedZoneId}
+              - Sid: HostedZoneList
+                Effect: Allow
+                Action: route53:ListHostedZones
                 Resource: "*"
               - Sid: Distribution
                 Effect: Allow
