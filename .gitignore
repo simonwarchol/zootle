@@ -146,3 +146,7 @@ node_modules/
 
 .idea/
 .idea/*
+
+# Lambda build output (infra/build.sh) and SAM CLI cache
+infra/.build/
+.aws-sam/
