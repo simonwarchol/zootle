@@ -4,10 +4,6 @@ version = 0.1
 [default.global.parameters]
 stack_name = "zootle"
 
-[default.build.parameters]
-cached = true
-parallel = true
-
 [default.validate.parameters]
 lint = true
 
@@ -18,12 +14,3 @@ resolve_s3 = true
 s3_prefix = "zootle"
 region = "us-east-1"
 parameter_overrides = "ProjectName=zootle"
-
-[default.sync.parameters]
-watch = true
-
-[default.local_start_api.parameters]
-warm_containers = "EAGER"
-
-[default.local_start_lambda.parameters]
-warm_containers = "EAGER"

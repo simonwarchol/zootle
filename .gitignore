@@ -150,3 +150,6 @@ node_modules/
 # Lambda build output (infra/build.sh) and SAM CLI cache
 infra/.build/
 .aws-sam/
+
+# macOS Finder metadata
+.DS_Store

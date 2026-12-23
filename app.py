@@ -1,9 +1,8 @@
-from io import StringIO, BytesIO
+from io import BytesIO
 import concurrent.futures
 
 import requests
 from flask import Flask, send_file, request, render_template
-import chardet
 
 app = Flask(
     __name__,
@@ -13,8 +12,6 @@ app = Flask(
 )
 
 
-# http://54.160.74.94/groups/2526736/YLIMtolShWf0hRuvVcP2HFYa
-# https://www.zootle.me/
 @app.route("/")
 def hello_world():
     return app.send_static_file("index.html")
@@ -23,14 +20,6 @@ def hello_world():
 def decode_text(content):
     # Convert to utf-8
     return content.content.decode('utf-8')
-
-def iterbuf(stri):
-    while True:
-        nl = stri.readline()
-        if nl != "":
-            yield nl.strip()
-        else:
-            raise StopIteration
 
 
 def reverse_replace(bib, x, y):
@@ -1154,7 +1143,7 @@ def zotero_group():
     group_id = request.args.get("groupID")
     key = request.args.get("privateKey", default=None)
     escape = request.args.get("escape", default=False)
-    print("Request", group_id, key)
+    print("Request", group_id)
     limit = 100
     base_url = f"https://api.zotero.org/groups/{group_id}/items/top?format=bibtex&style=numeric&limit={limit}"
     if key:
@@ -1170,12 +1159,7 @@ def zotero_group():
     # Get the total number of items from the 'Total-Results' header
     total_results = int(req.headers.get("Total-Results", 0))
     print(f"Total Results: {total_results}")
-    string = ''
-
-
-    # buffer = StringIO()
-    # buffer.write(decode_text(req.content))
-    string += decode_text(req)
+    string = decode_text(req)
 
     # Fetch additional pages in parallel
     start_values = [limit * i for i in range(1, total_results // limit + 1)]
@@ -1190,23 +1174,17 @@ def zotero_group():
     if escape:
         string = special_char_handle(string)
 
-
-    # Convert String Buffer to BytesIO so that send_file works
+    # Convert the string to BytesIO so that send_file works
     mem = BytesIO()
     mem.write(string.encode("utf-8"))
     mem.seek(0)
-    # buffer.close()
 
     return send_file(
         mem, as_attachment=True, download_name="references.bib", mimetype="text/plain"
     )
 
 
-# https://api.zotero.org/groups/2579480/items/top?format=bibtex&style=numeric&limit=1000
-# run the app.
-# run the app.
+# For local development only: python app.py
 if __name__ == "__main__":
-    # Setting debug to True enables debug output. This line should be
-    # removed before deploying a production app.
     app.debug = True
     app.run()
