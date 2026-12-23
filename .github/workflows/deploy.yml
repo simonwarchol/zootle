@@ -1,0 +1,46 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets the job get an OIDC token to assume the AWS role
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SAM_CLI_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+
+      # Role from infra/github-deploy-role.yaml; only pushes to master can assume it.
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::337392631707:role/zootle-github-deploy
+          aws-region: us-east-1
+
+      - name: Build and deploy
+        run: ./infra/deploy.sh
+
+      - name: Check zootle.me
+        run: |
+          curl --fail --silent --show-error --max-time 60 -o /dev/null https://zootle.me/
+          curl --fail --silent --show-error --max-time 90 -o references.bib \
+            "https://www.zootle.me/bib?groupID=2579480"
+          grep -q '^@' references.bib
